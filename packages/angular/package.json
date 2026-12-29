@@ -1,0 +1,56 @@
+{
+  "name": "@node-slider-captcha/angular",
+  "version": "1.2.1",
+  "description": "Angular SDK for Node Slider Captcha",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-adapter.mjs angular && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@node-slider-captcha/web-sdk": "1.2.1"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=17.0.0"
+  },
+  "devDependencies": {
+    "@angular/core": "^20.0.0"
+  },
+  "author": "yoya (https://github.com/yoyayoyayoya)",
+  "homepage": "https://github.com/yoyayoyayoya/node-slider-captcha/tree/main/packages/angular#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yoyayoyayoya/node-slider-captcha.git",
+    "directory": "packages/angular"
+  },
+  "bugs": {
+    "url": "https://github.com/yoyayoyayoya/node-slider-captcha/issues"
+  },
+  "keywords": [
+    "captcha",
+    "slider-captcha",
+    "angular",
+    "signal",
+    "self-hosted"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

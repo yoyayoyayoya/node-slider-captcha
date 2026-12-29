@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      CAPTCHA_STORE: memory
+      SERVE_WEB: "false"
+      CAPTCHA_SERVICE_KEY: ${CAPTCHA_SERVICE_KEY:-local-dev-service-key}
+      CAPTCHA_TICKET_SCOPE: ${CAPTCHA_TICKET_SCOPE:-demo:action}

@@ -1,0 +1,15 @@
+.git
+.env
+node_modules
+dist
+release
+public
+docs
+coverage
+*.log
+.DS_Store
+packages/*/dist
+packages/*/vendor
+examples/*/src
+examples/*/public
+test

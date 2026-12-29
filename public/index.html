@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <meta name="description" content="可私有部署、无 AppID、支持原生 JavaScript、React、Vue、Angular、Svelte、Solid 与 Web Components 的滑块验证服务" />
+    <title>Node Slider Captcha · 自托管图形验证</title>
+    <script type="module" crossorigin src="/site-assets/index-CcsqQaw6.js"></script>
+    <link rel="stylesheet" crossorigin href="/site-assets/index-BZuiZWBx.css">
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <header class="site-header" id="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="#top" aria-label="Node Slider Captcha 首页" data-i18n-aria="home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>Slider Captcha</span>
+        </a>
+        <div class="header-tools">
+          <nav class="site-nav" aria-label="页面章节导航" data-i18n-aria="nav">
+            <a href="#features" data-section="features" data-i18n="nav.features">产品能力</a>
+            <a href="#frameworks" data-section="frameworks" data-i18n="nav.frameworks">支持框架</a>
+            <a href="#examples" data-section="examples" data-i18n="nav.examples">在线示例</a>
+            <a href="#i18n" data-section="i18n" data-i18n="nav.i18n">国际化</a>
+            <a href="#flow" data-section="flow" data-i18n="nav.flow">接入流程</a>
+            <a href="#deploy" data-section="deploy" data-i18n="nav.deploy">自部署</a>
+            <a href="#delivery" data-section="delivery" data-i18n="nav.delivery">交付下载</a>
+          </nav>
+          <div class="language-switch" role="group" aria-label="切换页面语言" data-language-switch>
+            <button type="button" data-locale="zh-CN" aria-pressed="true">中文</button>
+            <button type="button" data-locale="en" aria-pressed="false">EN</button>
+          </div>
+          <a class="github-link" href="https://github.com/yoyayoyayoya/node-slider-captcha" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" data-i18n-aria="github">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="badge"><i></i><span data-i18n="hero.badge">自托管 · 多框架 SDK</span></div>
+          <h1 data-i18n-html="hero.title">把图形验证，<br /><em>留在自己的<br />服务器上。</em></h1>
+          <p class="lead" data-i18n-html="hero.lead">为现有前端项目准备的滑块验证服务与多框架 SDK。部署一次，用原生 JavaScript 或熟悉的框架封装调用 <code>open()</code>，再用一个一次性票据接入原来的业务接口。</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#examples"><span data-i18n="hero.cta">直接运行多框架示例</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5" /></svg></a>
+          </div>
+          <div class="proof">
+            <div><strong data-i18n="hero.proof.deps.value">0</strong><span data-i18n="hero.proof.deps.label">外部运行依赖</span></div>
+            <div><strong data-i18n="hero.proof.appid.value">无需</strong><span data-i18n="hero.proof.appid.label">AppID / 厂商账号</span></div>
+            <div><strong data-i18n="hero.proof.ticket.value">1 个</strong><span data-i18n="hero.proof.ticket.label">不透明一次性票据</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="React SDK 使用示例" data-i18n-aria="heroVisual">
+          <div class="window">
+            <div class="window-bar"><span></span><span></span><span></span><b>src/lib/captcha.ts</b></div>
+            <pre><code data-i18n-html="hero.code"><span class="c-muted">// 配置一次，返回 Hook；中文页面使用 SDK 默认的 zh-CN</span>
+<span class="c-key">export const</span> useSliderCaptcha =
+  <span class="c-fn">createSliderCaptcha</span>();
+
+<span class="c-muted">// 业务组件内</span>
+<span class="c-key">const</span> { open, cancel, reset, state } = <span class="c-fn">useSliderCaptcha</span>();
+
+<span class="c-key">const</span> ticket = <span class="c-key">await</span> <span class="c-fn">open</span>();
+<span class="c-muted">// 业务接口字段名可自定义，示例使用 captchaToken</span>
+<span class="c-key">await</span> <span class="c-fn">submitBusinessAction</span>({ captchaToken: ticket });</code></pre>
+            <div class="window-status"><i></i><span data-i18n="hero.status.preload">SDK 在后台准备题目</span><i></i><span data-i18n="hero.status.modal">弹层由 SDK 管理</span></div>
+          </div>
+          <div class="orbit-card orbit-a"><span>state</span><b>ready</b></div>
+          <div class="orbit-card orbit-b"><span>open()</span><b>ticket</b></div>
+        </div>
+      </section>
+
+      <section class="capabilities section-anchor" id="features" aria-label="产品特点" data-i18n-aria="features">
+        <article><span class="number">01</span><h2 data-i18n="feature.1.title">自托管运行</h2><p data-i18n="feature.1.text">服务、SDK、图片与状态都在自己的服务器，不再等待第三方域名或外链恢复。</p></article>
+        <article><span class="number">02</span><h2 data-i18n="feature.2.title">本地零标识</h2><p data-i18n="feature.2.text">单租户部署不需要 AppID、SceneID 或厂商应用凭证，安装后即可接入多个项目。</p></article>
+        <article><span class="number">03</span><h2 data-i18n="feature.3.title">多框架 SDK</h2><p data-i18n="feature.3.text">原生 JavaScript、React、Vue、Angular、Svelte、Solid 与 Web Components 共用同一套控制器契约。</p></article>
+        <article><span class="number">04</span><h2 data-i18n="feature.4.title">一个票据交接</h2><p data-i18n="feature.4.text">滑动成功后得到票据；业务接口消费成功后，继续执行原来的受保护业务操作。</p></article>
+      </section>
+
+      <section class="frameworks section-anchor" id="frameworks" aria-labelledby="frameworks-title">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="frameworks.eyebrow">第一轮框架支持</p>
+          <h2 id="frameworks-title" data-i18n-html="frameworks.title">一套验证内核，<br />七种前端接入方式。</h2>
+          <p data-i18n="frameworks.lead">框架只决定如何暴露响应式状态。图片生成、滑块弹层、重试、成功耗时、绿色完成图标、一次性票据与下一题预热全部复用同一个核心实现。</p>
+        </div>
+        <div class="framework-grid">
+          <article class="framework-card framework-vanilla">
+            <div class="framework-top"><span class="framework-logo">JS</span><span class="framework-badge" data-i18n="framework.vanilla.badge">库无关</span></div>
+            <h3 data-i18n="framework.vanilla.title">原生 JavaScript</h3><p data-i18n-html="framework.vanilla.text"><code>createSliderCaptcha(config)</code> 返回控制器，使用 <code>open()</code> 与 <code>subscribe()</code>。</p><small>@node-slider-captcha/web-sdk</small>
+          </article>
+          <article class="framework-card framework-react">
+            <div class="framework-top"><span class="framework-logo">R</span><span class="framework-badge" data-i18n="framework.react.badge">已有示例</span></div>
+            <h3 data-i18n="framework.react.title">React</h3><p data-i18n-html="framework.react.text">工厂方法返回 Hook，解构 <code>{ open, cancel, reset, state }</code>，无需 Provider。</p><small>@node-slider-captcha/react</small>
+          </article>
+          <article class="framework-card framework-vue">
+            <div class="framework-top"><span class="framework-logo">V</span><span class="framework-badge" data-i18n="framework.vue.badge">Vue 3</span></div>
+            <h3 data-i18n="framework.vue.title">Vue 3</h3><p data-i18n-html="framework.vue.text">Composition API composable，状态为只读 <code>Ref</code>，模板自动解包。</p><small>@node-slider-captcha/vue</small>
+          </article>
+          <article class="framework-card framework-angular">
+            <div class="framework-top"><span class="framework-logo">A</span><span class="framework-badge" data-i18n="framework.angular.badge">17+</span></div>
+            <h3 data-i18n="framework.angular.title">Angular</h3><p data-i18n-html="framework.angular.text">在注入上下文中使用，状态为只读 <code>Signal</code>，由 <code>DestroyRef</code> 自动清理。</p><small>@node-slider-captcha/angular</small>
+          </article>
+          <article class="framework-card framework-svelte">
+            <div class="framework-top"><span class="framework-logo">S</span><span class="framework-badge" data-i18n="framework.svelte.badge">Svelte 5</span></div>
+            <h3 data-i18n="framework.svelte.title">Svelte 5</h3><p data-i18n-html="framework.svelte.text">返回操作函数与标准 <code>Readable</code> store，可使用 <code>$captchaState</code> 订阅。</p><small>@node-slider-captcha/svelte</small>
+          </article>
+          <article class="framework-card framework-solid">
+            <div class="framework-top"><span class="framework-logo">◈</span><span class="framework-badge" data-i18n="framework.solid.badge">Signals</span></div>
+            <h3 data-i18n="framework.solid.title">SolidJS</h3><p data-i18n-html="framework.solid.text"><code>state</code> 是 Signal Accessor，保持细粒度响应式与服务端渲染安全。</p><small>@node-slider-captcha/solid</small>
+          </article>
+          <article class="framework-card framework-element">
+            <div class="framework-top"><span class="framework-logo">&lt;/&gt;</span><span class="framework-badge" data-i18n="framework.element.badge">Web Component</span></div>
+            <h3 data-i18n="framework.element.title">Web Components</h3><p data-i18n-html="framework.element.text">通过模块导入注册 <code>&lt;slider-captcha&gt;</code>，支持事件与方法调用，可用于 Lit 等项目。</p><small>@node-slider-captcha/element</small>
+          </article>
+        </div>
+        <div class="framework-contract">
+          <span data-i18n="frameworks.contract.label">统一业务契约</span>
+          <code>open()</code><i>·</i><code>cancel()</code><i>·</i><code>reset()</code><i>·</i><code>state</code>
+          <b data-i18n="frameworks.contract.note">同一服务端 · 同一票据协议 · 同一交互体验</b>
+        </div>
+      </section>
+
+      <section class="live-examples section-anchor" id="examples" aria-labelledby="examples-title">
+        <div class="live-examples-heading">
+          <p class="eyebrow" data-i18n="examples.eyebrow">可运行的多框架在线示例</p>
+          <h2 id="examples-title" data-i18n-html="examples.title">左边看完整代码，<br /><em>右边直接验证。</em></h2>
+          <p data-i18n="examples.lead">选择一个框架，左侧展示当前接入方式的完整业务源码，右侧同时加载对应框架的真实适配包。点击按钮会打开同一个验证弹层，并把一次性票据提交给业务接口。</p>
+        </div>
+        <div class="gallery-workbench" aria-label="多框架代码与实时运行示例" data-i18n-aria="examplesWorkbench">
+          <div class="gallery-tabs" role="tablist" aria-label="选择框架" data-i18n-aria="chooseFramework"></div>
+          <div class="gallery-content">
+            <section class="code-pane" aria-label="当前框架完整代码" data-i18n-aria="codePane">
+              <div class="code-bar"><i></i><i></i><i></i><span id="codeFilename"></span><code id="codePackage"></code></div>
+              <pre><code id="runtimeCode"></code></pre>
+            </section>
+            <section class="gallery-runtime" aria-label="当前框架实时运行结果" data-i18n-aria="runtimePane">
+              <div class="runtime-bar"><i></i><i></i><i></i><span id="runtimeName"></span><em data-i18n="examples.live">实时运行</em></div>
+              <div id="demoMount" aria-live="polite"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="i18n-section section-anchor" id="i18n" aria-labelledby="i18n-title">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="i18n.eyebrow">国际化 i18n</p>
+          <h2 id="i18n-title" data-i18n-html="i18n.title">中文、英文开箱即用，<br /><em>文案也能按项目覆盖。</em></h2>
+          <p data-i18n-html="i18n.lead"><code>locale</code> 是可选项，默认 <code>zh-CN</code>，内置 <code>zh-CN</code> 与 <code>en</code>；不配置也能直接使用。需要品牌文案或其他语言时，通过同一个 <code>messages</code> 配置覆盖或补充。英文主页的示例会显式使用 <code>en</code>。</p>
+        </div>
+        <div class="i18n-grid">
+          <article class="i18n-card">
+            <span class="i18n-tag" data-i18n="i18n.builtin.tag">内置语言</span>
+            <h3 data-i18n-html="i18n.builtin.title">默认中文，也可一行切换英文</h3>
+            <p data-i18n-html="i18n.builtin.text">全部框架适配器共用同一套文案。标题、拖动提示、校验状态、成功耗时、失败与限流提示、倒计时和无障碍名称都会随语言切换。</p>
+            <pre><code data-i18n="i18n.code.builtin">// 默认 zh-CN，无需传 locale
+const captcha = createSliderCaptcha();
+
+// 内置英文
+const english = createSliderCaptcha({ locale: "en" });</code></pre>
+          </article>
+          <article class="i18n-card">
+            <span class="i18n-tag" data-i18n="i18n.override.tag">局部覆盖</span>
+            <h3 data-i18n-html="i18n.override.title">保留内置语言，只替换需要的字段</h3>
+            <p data-i18n-html="i18n.override.text"><code>messages</code> 接收 <code>Partial&lt;SliderCaptchaMessages&gt;</code>。未覆盖的字段继续使用 <code>locale</code> 对应的默认文案，适合调整品牌用语。</p>
+            <pre><code data-i18n="i18n.code.override">const captcha = createSliderCaptcha({
+  locale: "en",
+  messages: {
+    title: "Confirm you are human",
+    dragHint: "Slide the piece into the gap",
+    successTimed: (ms) =&gt;
+      `Verified in ${(ms / 1000).toFixed(1)}s`,
+  },
+});</code></pre>
+          </article>
+          <article class="i18n-card i18n-card-wide">
+            <span class="i18n-tag" data-i18n="i18n.custom.tag">自行提供语言</span>
+            <h3 data-i18n-html="i18n.custom.title">新增内置以外的语言：提供完整的 <code>SliderCaptchaMessages</code></h3>
+            <p data-i18n-html="i18n.custom.text">从使用的 SDK 包导入 <code>SliderCaptchaMessages</code> 类型，按完整结构准备一套文案，然后只传 <code>messages</code>，不设置未内置的 <code>locale</code>。需要覆盖弹层对话框名称、关闭按钮、组件标题与状态、成功耗时、错误与限流、有效期和拖动进度格式，以及图片替代文本和滑块无障碍文案。缺失字段会回落到 <code>zh-CN</code>。</p>
+            <pre><code data-i18n="i18n.code.custom">import {
+  createSliderCaptcha,
+  type SliderCaptchaMessages,
+} from "@node-slider-captcha/web-sdk";
+
+const messages: SliderCaptchaMessages = {
+  widgetLabel: "Human verification",
+  dialogLabel: "Human verification dialog",
+  closeLabel: "Close verification",
+  title: "Complete the puzzle",
+  dragHint: "Drag the slider to the right",
+  successTimed: (ms) =&gt; `Verified in ${(ms / 1000).toFixed(1)}s`,
+  // …其余字段按 SliderCaptchaMessages 完整提供
+};
+
+const captcha = createSliderCaptcha({ messages });</code></pre>
+          </article>
+        </div>
+        <div class="i18n-contract">
+          <span data-i18n="i18n.contract.label">同一配置方式</span>
+          <code>locale?</code><i>·</i><code>messages?</code><i>·</i><code>SliderCaptchaMessages</code>
+          <b data-i18n="i18n.contract.note">Web SDK · React · Vue · Angular · Svelte · Solid · Web Component 全部支持</b>
+        </div>
+        <p class="i18n-note" data-i18n-html="i18n.note">React 等适配器使用相同的 <code>locale</code> 与 <code>messages</code> 配置；Web Component 通过 <code>locale</code> 属性或元素的 <code>messages</code> 属性设置。文案在创建时确定，当前不支持单次验证过程中热切换；切换语言时使用新配置重新创建实例。完整字段表与各框架示例见项目 <code>README.md</code> 的“国际化（i18n）”章节。</p>
+      </section>
+
+      <section class="flow-section section-anchor" id="flow">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="flow.eyebrow">使用流程</p>
+          <h2 data-i18n="flow.title">验证归 SDK，业务归项目。</h2>
+          <p data-i18n="flow.lead">组件渲染时预加载；用户触发时显示；滑动成功后把票据交回业务代码。中间状态由 SDK 自动衔接。</p>
+        </div>
+        <ol class="steps">
+          <li><span>01</span><div><h3 data-i18n="flow.1.title">引入并配置</h3><p data-i18n-html="flow.1.text"><code>createSliderCaptcha(config)</code> 在模块或应用安装时配置一次，返回对应框架的接入函数。</p></div></li>
+          <li><span>02</span><div><h3 data-i18n="flow.2.title">渲染即准备</h3><p data-i18n-html="flow.2.text">接入函数在组件挂载或运行时创建控制器，后台准备图形，状态从 <code>preparing</code> 进入 <code>ready</code>。</p></div></li>
+          <li><span>03</span><div><h3 data-i18n="flow.3.title">触发并滑动</h3><p data-i18n-html="flow.3.text">业务按钮调用 <code>open()</code>，SDK 打开自己管理的弹层；成功后 Promise 返回票据。</p></div></li>
+          <li><span>04</span><div><h3 data-i18n="flow.4.title">业务接口消费</h3><p data-i18n-html="flow.4.text">业务前端把票据放入自定义业务字段（示例名 <code>captchaToken</code>）；业务后端映射为固定字段 <code>ticket</code> 后消费。</p></div></li>
+        </ol>
+        <div class="backend-example" aria-label="业务后端消费票据示例" data-i18n-aria="backendExample">
+          <div class="backend-example-copy">
+            <p class="eyebrow" data-i18n="backend.eyebrow">前后端协作</p>
+            <h3 data-i18n="backend.title">业务后端如何消费票据</h3>
+            <p data-i18n-html="backend.lead">前端只负责把 <code>open()</code> 返回的票据交给自己的业务 API。业务接口的票据字段名由项目自行决定，下面示例命名为 <code>captchaToken</code>；真正消费票据时，图形服务的固定请求字段名是 <code>ticket</code>。<code>CAPTCHA_SERVICE_KEY</code> 永远不下发浏览器。</p>
+            <ul class="backend-points">
+              <li data-i18n-html="backend.point1">业务前端把票据放进自己的业务字段：字段名可任意命名，下面示例为 <code>captchaToken</code>。</li>
+              <li data-i18n-html="backend.point2">业务后端取出该值后调用 <code>POST /api/captcha/tickets/consume</code>，请求体固定为 <code>{ ticket }</code>。</li>
+              <li data-i18n-html="backend.point3">只有返回 <code>{ ok: true }</code> 才继续原业务；无效、过期、重放或密钥错误都不放行。</li>
+            </ul>
+          </div>
+          <div class="backend-example-code">
+            <div class="backend-example-bar">
+              <i></i><i></i><i></i>
+              <div class="backend-lang-tabs" role="tablist" aria-label="Backend example language">
+                <button type="button" role="tab" data-backend-tab="node" aria-selected="true">Node.js</button>
+                <button type="button" role="tab" data-backend-tab="python" aria-selected="false">Python</button>
+              </div>
+              <span id="backendCodeFile">backend.js</span>
+            </div>
+            <pre data-backend-panel="node"><code data-i18n="backend.code"></code></pre>
+            <pre data-backend-panel="python" hidden><code data-i18n="backend.pythonCode"></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="selfhost section-anchor" id="deploy" aria-labelledby="deploy-title">
+        <div class="selfhost-heading">
+          <p class="eyebrow" data-i18n="deploy.eyebrow">自部署</p>
+          <h2 id="deploy-title" data-i18n-html="deploy.title">部署到你自己的服务器，<br /><em>不再依赖外部验证服务。</em></h2>
+          <p data-i18n="deploy.lead">验证服务、题目、票据和私有图片都由自己控制。运行时不需要公共 npm、外部 CDN 或第三方验证域名；安装完成后，断外网也可继续验证。</p>
+        </div>
+        <div class="deploy-selector" aria-label="自部署方式配置" data-i18n-aria="deploySelector">
+          <div class="deploy-control">
+            <span data-i18n="deploy.selector.runtime">运行方式</span>
+            <div class="deploy-options" id="deployRuntimeOptions" role="tablist" aria-label="选择部署运行方式" data-i18n-aria="deployRuntime"></div>
+          </div>
+          <div class="deploy-control">
+            <span id="deployPlatformLabel" data-i18n="deploy.selector.platform">运行平台</span>
+            <div class="deploy-options" id="deployPlatformOptions" role="tablist" aria-label="选择部署平台" data-i18n-aria="deployPlatform"></div>
+          </div>
+          <div class="deploy-control">
+            <span data-i18n="deploy.selector.storage">存储模式</span>
+            <div class="deploy-options" id="deployStorageOptions" role="tablist" aria-label="选择存储模式" data-i18n-aria="deployStorage"></div>
+          </div>
+          <div class="deploy-control">
+            <span data-i18n="deploy.selector.proxy">反向代理</span>
+            <div class="deploy-options" id="deployProxyOptions" role="tablist" aria-label="选择反向代理方式" data-i18n-aria="deployProxy"></div>
+          </div>
+        </div>
+        <div class="deploy-workbench">
+          <div class="deploy-steps">
+            <p class="eyebrow" id="deployPlanLabel">Node.js · Linux · memory</p>
+            <ol id="deploySteps"></ol>
+            <a class="text-link" href="https://github.com/yoyayoyayoya/node-slider-captcha/blob/main/docs/SELF_HOSTING.md"><span data-i18n="deploy.guide">查看完整自部署指南</span><span>→</span></a>
+          </div>
+          <div class="deploy-terminal">
+            <div class="deploy-terminal-bar"><i></i><i></i><i></i><span id="deployCodeTitle">Node.js · Linux · memory</span></div>
+            <pre><code id="deployCode"></code></pre>
+          </div>
+        </div>
+        <div class="deploy-architecture" id="deployArchitecture"></div>
+      </section>
+
+      <section class="delivery section-anchor" id="delivery" aria-labelledby="delivery-title">
+        <div class="delivery-heading">
+          <p class="eyebrow" data-i18n="delivery.eyebrow">多类型交付</p>
+          <h2 id="delivery-title" data-i18n-html="delivery.title">同一个 SDK，<br />npm 包与 JS SDK 任选。</h2>
+          <p data-i18n-html="delivery.lead">同一个 SDK 支持多种获取与交付类型，当前提供 npm 包和 JS SDK，后续类型继续共用相同的 <code>createSliderCaptcha</code>、Hook 与类型契约。账号可用时通过 npm 管理版本；需要离线交付时直接从本页下载 JS SDK。</p>
+        </div>
+        <div class="delivery-grid">
+          <article class="delivery-card">
+            <span class="delivery-label">npm package</span>
+            <h3 data-i18n="delivery.npm.title">npm 包</h3>
+            <p data-i18n="delivery.npm.text">适合 public npm、企业私有 registry，以及通过 package-lock.json 统一管理版本的多个项目。</p>
+            <code>npm install @node-slider-captcha/web-sdk @node-slider-captcha/react</code>
+            <code class="delivery-import">import { createSliderCaptcha } from "@node-slider-captcha/react";</code>
+          </article>
+          <article class="delivery-card delivery-card-js">
+            <span class="delivery-label">direct ESM · vendor</span>
+            <h3 data-i18n="delivery.vendor.title">JS SDK 直接下载</h3>
+            <p data-i18n="delivery.vendor.text">压缩包包含 ESM、source map、TypeScript 类型、版本清单和接入说明。解压到项目后直接相对导入，不依赖 npm 或公共 CDN。</p>
+            <code class="delivery-import">import { createSliderCaptcha } from "./vendor/slider-captcha/index.js";</code>
+            <a class="download-button" href="/downloads/node-slider-captcha-react-vendor-1.2.1.zip" download="node-slider-captcha-react-vendor-1.2.1.zip"><span><strong data-i18n="delivery.vendor.download">下载 JS SDK</strong><small>SDK v1.2.1</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" /></svg></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="cta-band">
+        <div>
+          <p class="eyebrow" data-i18n="cta.eyebrow">开始接入</p>
+          <h2 data-i18n="cta.title">选择熟悉的前端方式。</h2>
+          <p data-i18n="cta.text">回到在线示例选择熟悉的前端方式，查看完整接入代码并直接运行；所有框架共用同一验证服务、票据协议和交互体验。</p>
+        </div>
+        <div class="cta-actions">
+          <a class="button ghost" href="#examples"><span data-i18n="cta.back">回到在线示例</span></a>
+          <a class="button light" href="#delivery"><span data-i18n="cta.download">下载 JS SDK</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" /></svg></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span data-i18n="footer.left">Node Slider Captcha · 自托管图形验证</span>
+      <span data-i18n="footer.right">多框架 SDK · 本地单租户模式</span>
+    </footer>
+  </body>
+</html>

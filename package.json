@@ -1,0 +1,64 @@
+{
+  "name": "node-slider-captcha",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Self-hosted slider captcha service with framework-agnostic Web and React Hook SDKs",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npm run build:sdks && tsx watch src/index.ts",
+    "dev:site": "npm --workspace @node-slider-captcha/site run dev",
+    "build": "npm run build:sdks && npm run build:adapters && npm run build:example && tsc -p tsconfig.json",
+    "build:sdks": "npm run build:sdk && npm --workspace @node-slider-captcha/react run build",
+    "build:sdk": "npm --workspace @node-slider-captcha/web-sdk run build",
+    "build:react-sdk": "npm run build:sdk && npm --workspace @node-slider-captcha/react run build",
+    "build:adapters": "npm run build:sdk && npm --workspace @node-slider-captcha/vue run build && npm --workspace @node-slider-captcha/angular run build && npm --workspace @node-slider-captcha/svelte run build && npm --workspace @node-slider-captcha/solid run build && npm --workspace @node-slider-captcha/element run build",
+    "build:site": "npm --workspace @node-slider-captcha/site run build",
+    "build:example": "npm run build:site",
+    "build:server": "tsc -p tsconfig.json",
+    "release:sdk:vendor": "npm run build:sdks && node scripts/build-vendor-sdk.mjs",
+    "release:web": "npm run release:sdk:vendor && npm run build:example && node scripts/build-web-release.mjs",
+    "release:server:native": "npm run build:server && node scripts/build-server-release.mjs",
+    "release:server:docker": "node scripts/build-docker-release.mjs",
+    "publish_2_npm": "node scripts/publish-to-npm.mjs",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "test": "tsx --test test/*.test.ts",
+    "test:sdk": "tsx --test packages/web-sdk/test/*.test.ts",
+    "test:react-sdk": "tsx --test packages/react/test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "typecheck:sdk": "npm --workspace @node-slider-captcha/web-sdk run typecheck",
+    "typecheck:react-sdk": "npm --workspace @node-slider-captcha/react run typecheck",
+    "typecheck:site": "npm --workspace @node-slider-captcha/site run typecheck",
+    "typecheck:adapters": "npm --workspace @node-slider-captcha/vue run typecheck && npm --workspace @node-slider-captcha/angular run typecheck && npm --workspace @node-slider-captcha/svelte run typecheck && npm --workspace @node-slider-captcha/solid run typecheck && npm --workspace @node-slider-captcha/element run typecheck",
+    "check": "npm run typecheck && npm run typecheck:sdk && npm run typecheck:react-sdk && npm run typecheck:adapters && npm run typecheck:site && npm test && npm run test:sdk && npm run test:react-sdk"
+  },
+  "dependencies": {
+    "@fastify/rate-limit": "^10.0.0",
+    "@fastify/static": "^8.0.0",
+    "fastify": "^5.0.0",
+    "redis": "^5.0.0",
+    "sharp": "^0.34.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.0.0",
+    "typescript": "^5.9.0"
+  },
+  "license": "MIT",
+  "author": "yoya (https://github.com/yoyayoyayoya)",
+  "homepage": "https://github.com/yoyayoyayoya/node-slider-captcha",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yoyayoyayoya/node-slider-captcha.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yoyayoyayoya/node-slider-captcha/issues"
+  }
+}

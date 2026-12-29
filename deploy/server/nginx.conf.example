@@ -1,0 +1,42 @@
+# Node Slider Captcha · same-origin Nginx reverse proxy example
+#
+# 1. Copy to your Nginx site directory, for example:
+#    Linux:   /etc/nginx/conf.d/captcha-app.conf
+#    Windows: C:\nginx\conf\conf.d\captcha-app.conf
+# 2. Replace app.example.com and root with your actual site settings.
+#    On Windows, use forward slashes in root, for example C:/apps/your-app/dist.
+# 3. Validate and reload:
+#    nginx -t && nginx -s reload
+
+server {
+    listen 80;
+    server_name app.example.com;
+
+    # For production HTTPS, use:
+    # listen 443 ssl http2;
+    # ssl_certificate /path/to/fullchain.pem;
+    # ssl_certificate_key /path/to/privkey.pem;
+
+    # Directory containing your business SPA, or the extracted Web release.
+    root /var/www/your-app/dist;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Forward same-origin /api/* unchanged to the self-hosted captcha service.
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location = /healthz {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+    }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "@node-slider-captcha/web-sdk",
+  "version": "1.2.1",
+  "description": "Framework-agnostic browser SDK for Node Slider Captcha",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-sdk.mjs && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "author": "yoya (https://github.com/yoyayoyayoya)",
+  "homepage": "https://github.com/yoyayoyayoya/node-slider-captcha/tree/main/packages/web-sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yoyayoyayoya/node-slider-captcha.git",
+    "directory": "packages/web-sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/yoyayoyayoya/node-slider-captcha/issues"
+  },
+  "keywords": [
+    "captcha",
+    "slider-captcha",
+    "web-sdk",
+    "typescript",
+    "self-hosted",
+    "security"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

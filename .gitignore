@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+coverage/
+release/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+assets/backgrounds/*
+!assets/backgrounds/.gitkeep

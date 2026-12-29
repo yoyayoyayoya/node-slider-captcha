@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.adapter.json", "compilerOptions": { "rootDir": "src", "outDir": "dist/types" }, "include": ["src/**/*.ts"] }

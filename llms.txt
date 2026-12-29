@@ -1,0 +1,376 @@
+# Node Slider Captcha
+
+> Self-hosted slider captcha service with browser SDKs for Vanilla JavaScript, React, Vue, Angular, Svelte, SolidJS and Web Components. Current source versions: SDK 1.2.1, Server 1.2.0, Site 1.3.0, API captcha-api-v1. License: MIT.
+
+This file is a self-contained operating guide for LLMs and automation agents. Use it when asked to deploy, integrate, configure, package, or troubleshoot Node Slider Captcha. Repository details and long-form documentation links are at the end.
+
+## Product model
+
+- The server is a Node.js 24+ Fastify service. It generates slider puzzle images with sharp, issues one-time challenges, verifies normalized slider progress, and issues one-time tickets.
+- The browser SDK manages image loading, the Shadow DOM slider widget and modal, retries, timed success feedback, prewarming and ticket waiting.
+- A business frontend receives an opaque one-time ticket from open(). It sends that ticket to its own business API.
+- The business backend consumes the ticket through the captcha service before executing the original protected business action.
+- There is no AppID, SceneID, vendor account or external captcha domain for local single-tenant deployment.
+- Memory storage is the default and needs no Redis. Use Redis only for multiple API instances or rolling deployments.
+- The server has no built-in CORS policy. Same-origin /api reverse proxy is the recommended browser deployment. For a separate API origin, configure CORS at a gateway or add server CORS support, and pass baseUrl to the SDK.
+- Browser code never receives the target slider progress.
+- Do not use a direct script tag or global variable. Import SDK packages as JavaScript modules.
+
+## Repository map
+
+- src/: Fastify server, captcha generator, stores and routes.
+- packages/web-sdk/: framework-agnostic controller SDK and i18n messages.
+- packages/react/, vue/, angular/, svelte/, solid/, element/: framework adapters.
+- examples/site/: bilingual product homepage and runnable framework examples.
+- public/: built homepage, browser SDK and downloadable vendor ZIP.
+- deploy/server/: server .env.example, start scripts, systemd unit and optional nginx.conf.example.
+- deploy/web/: static Web release guide and nginx.conf.example.
+- docs/SELF_HOSTING.md: complete self-hosting guide.
+- docs/PRODUCT_DELIVERY.md: commands for packaging each delivery type.
+- README.md: API, SDK contract, i18n and operational reference.
+
+## Quick start from source
+
+Requirements: Node.js 24 or newer and npm. Do not switch to Node 20 or Yarn.
+
+```bash
+npm ci
+npm run build
+cp deploy/server/.env.example .env
+npm start
+```
+
+For an all-in-one local demo, set SERVE_WEB=true. For a production API-only service, set SERVE_WEB=false.
+
+Health check:
+
+```bash
+curl http://127.0.0.1:3000/healthz
+```
+
+Expected memory-mode response:
+
+```json
+{"status":"ok","store":"memory"}
+```
+
+Development homepage: npm run dev, then open http://127.0.0.1:3000/.
+
+## Server environment
+
+Use deploy/server/.env.example as the canonical template.
+
+- NODE_ENV=production
+- HOST=0.0.0.0 for containers or remote access; default is 127.0.0.1
+- PORT=3000
+- LOG_LEVEL=info
+- SERVE_WEB=false for an API-only deployment; true serves public/ from the same process
+- CAPTCHA_TTL_SECONDS=90, allowed range 15-600
+- TICKET_TTL_SECONDS=60, allowed range 5-300
+- CAPTCHA_TOLERANCE_PX=4, allowed range 1-12
+- CAPTCHA_ASSETS_DIR=assets/backgrounds for optional private background images
+- CAPTCHA_STORE=memory or redis
+- REDIS_URL=redis://127.0.0.1:6379 when CAPTCHA_STORE=redis
+- CAPTCHA_SERVICE_KEY: installation secret for service-to-service ticket consumption. Replace the development default in production and never expose it to browsers.
+- CAPTCHA_TICKET_SCOPE: scope binding issued and consumed tickets, for example demo:action. Use a stable value shared with the business backend.
+
+## Deploy the server
+
+### Option A: source deployment with Node.js
+
+```bash
+npm ci
+npm run build
+cp deploy/server/.env.example .env
+# edit .env
+npm start
+```
+
+The process listens on HOST:PORT. For a long-running Linux service, use deploy/server/start.sh or the provided deploy/server/node-slider-captcha.service systemd unit as a starting point.
+
+### Option B: native server release package
+
+Build a target-specific package from the repository:
+
+```bash
+npm run release:server:native -- --target linux-x64
+npm run release:server:native -- --target linux-arm64
+npm run release:server:native -- --target win32-x64
+```
+
+Artifacts are written to release/:
+
+- node-slider-captcha-server-1.2.0-linux-x64.tar.gz
+- node-slider-captcha-server-1.2.0-linux-arm64.tar.gz
+- node-slider-captcha-server-1.2.0-win32-x64.zip
+
+Each native package contains production dependencies, sharp for its target, .env.example, README.md, start scripts and deploy/nginx.conf.example.
+
+Linux:
+
+```bash
+tar -xzf node-slider-captcha-server-1.2.0-linux-x64.tar.gz
+cd node-slider-captcha-server-1.2.0-linux-x64
+cp .env.example .env
+# edit .env
+./deploy/start.sh
+```
+
+Windows PowerShell:
+
+```powershell
+Expand-Archive .\node-slider-captcha-server-1.2.0-win32-x64.zip -DestinationPath .
+cd .\node-slider-captcha-server-1.2.0-win32-x64
+Copy-Item .env.example .env
+notepad .env
+.\deploy\start.cmd
+```
+
+### Option C: Docker
+
+Build from source:
+
+```bash
+docker build --platform linux/amd64 -t node-slider-captcha-server:1.2.0-amd64 .
+```
+
+Build an offline release artifact with an explicit platform:
+
+```bash
+npm run release:server:docker -- --platform linux/amd64
+npm run release:server:docker -- --platform linux/arm64
+```
+
+Load and run an offline image:
+
+```bash
+docker load -i node-slider-captcha-server-docker-1.2.0-linux-amd64.tar.gz
+docker run -d --name node-slider-captcha --restart unless-stopped --env-file .env -p 3000:3000 node-slider-captcha-server:1.2.0-amd64
+```
+
+The image is Linux API-only and defaults to SERVE_WEB=false. Windows hosts can run linux/amd64 images with Docker Desktop and WSL2. The arm64 image is for ARM servers or Apple Silicon.
+
+### Option D: Redis for multiple instances
+
+Memory mode is enough for one API instance. For multiple instances, all instances must share Redis:
+
+```dotenv
+CAPTCHA_STORE=redis
+REDIS_URL=redis://captcha-redis:6379
+```
+
+Redis version 6.2 or newer is recommended.
+
+## Optional Nginx same-origin proxy
+
+Only add Nginx when the business frontend and captcha API should share one origin. Do not paste a full Nginx config into application code or README instructions; use the example file.
+
+Native server packages include deploy/nginx.conf.example. Docker users can copy deploy/server/nginx.conf.example from the repository.
+
+Linux:
+
+```bash
+sudo cp deploy/nginx.conf.example /etc/nginx/conf.d/captcha-app.conf
+# edit server_name, root and proxy_pass for the actual site
+sudo nginx -t && sudo nginx -s reload
+curl http://app.example.com/healthz
+```
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .\deploy\nginx.conf.example C:\nginx\conf\conf.d\captcha-app.conf
+notepad C:\nginx\conf\conf.d\captcha-app.conf
+C:\nginx\nginx.exe -t -p C:\nginx
+C:\nginx\nginx.exe -s reload -p C:\nginx
+Invoke-RestMethod http://app.example.com/healthz
+```
+
+The example forwards same-origin /api/ and /healthz to http://127.0.0.1:3000. If Nginx runs inside the same Docker network as the API container, use http://node-slider-captcha:3000 as proxy_pass.
+
+## Deliver the frontend SDK
+
+Available packages:
+
+- @node-slider-captcha/web-sdk: Vanilla JavaScript/TypeScript controller
+- @node-slider-captcha/react: React Hook
+- @node-slider-captcha/vue: Vue 3 composable
+- @node-slider-captcha/angular: Angular 17+ Signal adapter
+- @node-slider-captcha/svelte: Svelte 5 store adapter
+- @node-slider-captcha/solid: SolidJS adapter
+- @node-slider-captcha/element: slider-captcha Web Component
+
+The seven packages are published on official npm with 1.2.1 as latest. Six adapter 1.2.0 versions were removed; web-sdk 1.2.0 is deprecated because npm does not allow removing a package version while dependents exist:
+
+```bash
+npm install @node-slider-captcha/react
+```
+
+For offline React delivery, download or copy the vendor ZIP from public/downloads/node-slider-captcha-react-vendor-1.2.1.zip. Extract slider-captcha/ into the project and import by relative path:
+
+```ts
+import { createSliderCaptcha } from "./vendor/slider-captcha/index.js";
+```
+
+Rebuild the downloadable React vendor ZIP with npm run release:sdk:vendor. Other framework adapters are currently built under packages/<name>/dist and can be published or vendored the same way.
+
+## Integrate a frontend
+
+React example:
+
+```tsx
+import { createSliderCaptcha } from "@node-slider-captcha/react";
+
+// Configure once per module. Same-origin /api proxy: baseUrl can be omitted.
+// locale is optional; SDK default is zh-CN. Pass locale: "en" for English.
+export const useSliderCaptcha = createSliderCaptcha();
+
+export function ProtectedActionButton({ resourceId }: { resourceId: string }) {
+  const { open, cancel, reset, state } = useSliderCaptcha();
+
+  async function handleClick() {
+    if (state !== "ready") return;
+    const ticket = await open();
+    if (!ticket) return; // user cancelled or reset
+
+    await fetch("/api/business-action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resourceId, captchaTicket: ticket }),
+    });
+  }
+
+  return <button disabled={state !== "ready"} onClick={handleClick}>Run action</button>;
+}
+```
+
+Vanilla JavaScript:
+
+```ts
+import { createSliderCaptcha } from "@node-slider-captcha/web-sdk";
+
+const captcha = createSliderCaptcha({ baseUrl: "https://captcha.internal.example" });
+captcha.subscribe((state) => { button.disabled = state !== "ready"; });
+const ticket = await captcha.open();
+// submit ticket to business API
+captcha.destroy();
+```
+
+All adapters expose the same business operations:
+
+- open(): Promise<string | null>. Opens the modal and returns a one-time ticket, or null when cancelled/reset.
+- cancel(): closes the modal; an unsubmitted challenge remains available.
+- reset(): discards the current challenge/ticket and prepares a new challenge.
+- state: preparing | ready | opening | presenting | verifying | success | error.
+
+React returns a named object { open, cancel, reset, state }. It is not an array and there is no separate ready field.
+
+The success state remains visible for about 1.2 seconds, showing drag duration and a green check, before open() resolves with the ticket.
+
+## Internationalization
+
+- locale is optional. SDK default is zh-CN.
+- Built-in locales are zh-CN and en. Use createSliderCaptcha({ locale: "en" }) for English.
+- messages accepts Partial<SliderCaptchaMessages> for partial overrides.
+- For a new language, supply a complete SliderCaptchaMessages object through messages and do not set an unsupported locale. Missing fields fall back to zh-CN.
+- locale/messages are fixed when an instance is created; runtime hot switching requires destroying and recreating the instance.
+- The Web Component accepts a locale attribute and a messages JavaScript property.
+- The homepage detects browser language: Chinese languages use zh-CN and every other language uses English. This site behavior does not change the SDK default zh-CN.
+
+## Backend ticket consumption
+
+Never put CAPTCHA_SERVICE_KEY in browser code. The business backend receives captchaTicket from its own frontend and calls the captcha service server-to-server:
+
+```bash
+curl -X POST http://127.0.0.1:3000/api/captcha/tickets/consume \
+  -H "Content-Type: application/json" \
+  -H "X-Captcha-Service-Key: <CAPTCHA_SERVICE_KEY>" \
+  -d '{"ticket":"<captchaTicket>"}'
+```
+
+Success response:
+
+```json
+{"ok":true}
+```
+
+Rejected, expired, replayed or wrong-scope ticket:
+
+```json
+{"ok":false,"code":"TICKET_REJECTED"}
+```
+
+Wrong/missing service key returns HTTP 401 with UNAUTHORIZED. Execute the protected business action only after ok:true. Tickets are single-use. POST /api/demo/action is only for the bundled homepage demo; real projects should implement their own business endpoint and consume the ticket server-to-server first.
+
+## Server endpoints
+
+- POST /api/captcha/slider: create a challenge. Empty body. Response includes challengeId, background data URL, piece data URL, canvas {width,height}, pieceBox {width,height,top}, expiresInMs. It does not expose target progress.
+- POST /api/captcha/slider/verify: body {challengeId, progressBps, durationMs?, trail?}. progressBps is 0-10000. Success returns {success:true,ticket,expiresInMs}; failure returns {success:false,code:"CAPTCHA_REJECTED"}. A challenge is single-use.
+- POST /api/captcha/tickets/consume: service-to-service ticket consumption with X-Captcha-Service-Key.
+- GET /healthz: health check.
+- POST /api/demo/action: example business endpoint only.
+
+Integrators should normally use the browser SDK rather than implementing slider drag calculations manually.
+
+## Build, verify and package
+
+Core commands:
+
+```bash
+npm ci
+npm run build
+npm run check
+npm run build:site
+```
+
+Delivery commands:
+
+```bash
+npm run release:sdk:vendor
+npm run release:web
+npm run release:server:native -- --target linux-x64
+npm run release:server:native -- --target linux-arm64
+npm run release:server:native -- --target win32-x64
+npm run release:server:docker -- --platform linux/amd64
+npm run release:server:docker -- --platform linux/arm64
+npm run publish_2_npm
+npm run publish_2_npm -- --dry-run
+```
+
+- release/web is a static bilingual product homepage. It does not contain the API process.
+- release/server native and Docker packages are API services. They default to API-only production settings.
+- release/ artifacts are local build outputs and are ignored by Git. Do not upload Docker offline archives or other binary artifacts to GitHub unless the user explicitly asks.
+- Publishing to npm is a separate, explicitly authorized release action. Check registry ownership, login, 2FA and version availability first.
+- Do not commit .env files, service keys, npm tokens or other credentials.
+
+## Common mistakes to avoid
+
+- Do not require AppID or a third-party captcha account for local private deployment.
+- Do not introduce Redis for a single-instance deployment unless requested.
+- Do not omit baseUrl unless the page and captcha service are genuinely same-origin through a proxy.
+- Do not assume the captcha server already supports CORS for an independent browser origin.
+- Do not call /api/captcha/tickets/consume from frontend code.
+- Do not treat a successful slide as business authorization until the backend consumes the ticket successfully.
+- Do not describe React's return value as an array or invent a ready field.
+- Do not use script-tag globals; use ESM/CommonJS package imports or the vendor module.
+- Do not set locale to unsupported language codes. Use built-in zh-CN/en or provide a complete messages object.
+- Do not leak CAPTCHA_SERVICE_KEY into logs, frontend bundles, screenshots or documentation examples.
+
+## Authoritative references
+
+- [README](README.md): full API, SDK contract, i18n fields and operational notes.
+- [Self-hosting guide](docs/SELF_HOSTING.md): detailed Linux, Windows, Docker, Redis, Nginx, HTTPS, validation, upgrade and troubleshooting.
+- [Frontend integration API](docs/FRONTEND_INTEGRATION_API.md): browser SDK automatic endpoints, ticket request and response data structures.
+- [Backend integration guide](docs/BACKEND_INTEGRATION.md): Node.js and Python examples for consuming tickets before protected actions.
+- [Versioning and release rules](docs/VERSIONING.md): independent SDK, server, site and API protocol versions.
+- [Product delivery guide](docs/PRODUCT_DELIVERY.md): packaging commands, artifact names, platform notes and npm publishing.
+- [Web SDK README](packages/web-sdk/README.md)
+- [React SDK README](packages/react/README.md)
+- [Vue SDK README](packages/vue/README.md)
+- [Angular SDK README](packages/angular/README.md)
+- [Svelte SDK README](packages/svelte/README.md)
+- [Solid SDK README](packages/solid/README.md)
+- [Web Component README](packages/element/README.md)
+- [Server Nginx example](deploy/server/nginx.conf.example)
+- [Server environment template](deploy/server/.env.example)
+- [Homepage source](examples/site/index.html)
