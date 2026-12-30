@@ -1,5 +1,7 @@
 # @node-slider-captcha/element
 
+**简体中文** | [English](README.en.md)
+
 原生 Web Component / Lit 项目可用的适配包。它通过 JavaScript 模块导入并注册 `<slider-captcha>`，不使用全局脚本或 `<script>` 直链。
 
 ```ts

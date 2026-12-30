@@ -42,6 +42,7 @@ await cp(path.join(root, "dist"), path.join(packageRoot, "dist"), { recursive: t
 await cp(path.join(root, "assets"), path.join(packageRoot, "assets"), { recursive: true });
 await cp(path.join(root, "deploy", "server", ".env.example"), path.join(packageRoot, ".env.example"));
 await cp(path.join(root, "deploy", "server", "README.md"), path.join(packageRoot, "README.md"));
+await cp(path.join(root, "deploy", "server", "README.en.md"), path.join(packageRoot, "README.en.md"));
 for (const script of target.scripts) {
   await cp(path.join(root, "deploy", "server", script), path.join(packageRoot, "deploy", script));
 }

@@ -1,5 +1,7 @@
 # Node Slider Captcha
 
+**简体中文** | [English](README.en.md)
+
 可私有部署、本地无 AppID、面向多个前端框架的滑块图形验证服务与 SDK。
 
 产品由三层组成：

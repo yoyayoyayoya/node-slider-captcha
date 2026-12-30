@@ -1,5 +1,7 @@
 # @node-slider-captcha/web-sdk
 
+**简体中文** | [English](README.en.md)
+
 框架无关的原生 JavaScript/TypeScript SDK，也是 Vue、Angular、Svelte、Solid 和 Web Components 适配器的共同底座。
 
 ## 使用

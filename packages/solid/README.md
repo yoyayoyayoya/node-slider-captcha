@@ -1,5 +1,7 @@
 # @node-slider-captcha/solid
 
+**简体中文** | [English](README.en.md)
+
 SolidJS 适配包，使用 Signal 暴露响应式状态。
 
 ```tsx

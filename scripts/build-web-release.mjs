@@ -24,6 +24,7 @@ await cp(path.join(root, "public"), packageRoot, {
   filter: (source) => !source.endsWith(".map"),
 });
 await cp(path.join(root, "deploy", "web", "README.md"), path.join(packageRoot, "README.md"));
+await cp(path.join(root, "deploy", "web", "README.en.md"), path.join(packageRoot, "README.en.md"));
 await cp(path.join(root, "deploy", "web", "nginx.conf.example"), path.join(packageRoot, "nginx.conf.example"));
 
 await rm(archive, { force: true });

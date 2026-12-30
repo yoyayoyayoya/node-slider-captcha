@@ -1,5 +1,7 @@
 # @node-slider-captcha/angular
 
+**简体中文** | [English](README.en.md)
+
 Angular 17+ 适配包，使用 `inject()`、`DestroyRef` 和 Signal。
 
 ```ts

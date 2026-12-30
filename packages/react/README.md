@@ -1,5 +1,7 @@
 # @node-slider-captcha/react
 
+**简体中文** | [English](README.en.md)
+
 Node Slider Captcha 的 React Hook SDK。它在框架无关的 Web SDK 之上提供后台预热、SDK 自有弹层、取消、重置和公开状态映射。
 
 ## 特点

@@ -1,5 +1,7 @@
 # @node-slider-captcha/vue
 
+**简体中文** | [English](README.en.md)
+
 Vue 3 Composition API 适配包。
 
 ```ts

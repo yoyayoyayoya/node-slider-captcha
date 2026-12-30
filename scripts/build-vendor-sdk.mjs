@@ -20,6 +20,7 @@ for (const [from, to] of [
   [path.join(dist, "index.js.map"), path.join(output, "index.js.map")],
   [path.join(template, "index.d.ts"), path.join(output, "index.d.ts")],
   [path.join(template, "README.md"), path.join(output, "README.md")],
+  [path.join(template, "README.en.md"), path.join(output, "README.en.md")],
 ]) {
   await copyFile(from, to);
 }

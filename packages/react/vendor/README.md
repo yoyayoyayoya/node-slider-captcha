@@ -1,5 +1,7 @@
 # Slider Captcha React SDK · 直接复制版
 
+**简体中文** | [English](README.en.md)
+
 这是不需要 npmjs、私有 registry 或公共 CDN 的离线接入目录。整个 `slider-captcha` 文件夹可以直接复制到现有 React 项目。
 
 ## 文件
@@ -10,7 +12,8 @@ slider-captcha/
   index.js.map       source map
   index.d.ts         自包含 TypeScript 类型声明
   manifest.json      名称、版本、校验和与 React 版本要求
-  README.md          本说明
+  README.md          中文说明
+  README.en.md       英文说明
 ```
 
 运行环境要求：项目已经安装 React 18 或更新版本，并使用 Vite、webpack、Rspack 等支持 `import` 的构建工具。`react` 复用宿主项目已有依赖，不会重复打包。

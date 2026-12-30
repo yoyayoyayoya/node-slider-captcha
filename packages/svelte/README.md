@@ -1,5 +1,7 @@
 # @node-slider-captcha/svelte
 
+**简体中文** | [English](README.en.md)
+
 Svelte 5 适配包，状态遵循 Svelte store 的 `subscribe` 契约。
 
 ```ts

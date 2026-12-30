@@ -1,5 +1,7 @@
 # Node Slider Captcha Web 站点发行包
 
+**简体中文** | [English](README.en.md)
+
 这是可独立部署的静态 Web 站点，不包含 Node.js 验证 API 进程。
 
 ## 内容
